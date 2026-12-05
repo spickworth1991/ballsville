@@ -21,6 +21,7 @@ const originalFetch = globalThis.fetch;
 const calls = [];
 let includePlayer = true;
 let fantasyProsAvailable = true;
+let includeNews = true;
 let valuesAvailable = true;
 let fantasyProsStatus = "Injured Reserve";
 let fantasyProsProbability = 0.4;
@@ -32,7 +33,7 @@ globalThis.fetch = async (url) => {
   } : {});
   if (value.endsWith("/v1/state/nfl")) return Response.json({ season: "2026", week: 3 });
   if (value.includes("/injuries?")) return fantasyProsAvailable ? Response.json({ injuries: [{ player_id: 99, name: "Test Player", team_id: "BUF", status: fantasyProsStatus, probability_of_playing: fantasyProsProbability, injury_type: "Undisclosed", comment: "Recovery update", injury_update_date: "2026-09-25", ir_weeks: [3, 4, 5, 6] }] }) : new Response("unavailable", { status: 503 });
-  if (value.includes("/news?")) return fantasyProsAvailable ? Response.json({ items: [{ id: 7, player_id: 99, title: "Test Player recovery update", link: "/nfl/news/7/test-player.php", impact: "The player continues to recover.", created: "2026-09-25 12:00:00" }] }) : new Response("unavailable", { status: 503 });
+  if (value.includes("/news?")) return fantasyProsAvailable ? Response.json({ items: includeNews ? [{ id: 7, player_id: 99, title: "Test Player recovery update", link: "/nfl/news/7/test-player.php", impact: "The player continues to recover.", created: "2026-09-25 12:00:00" }] : [] }) : new Response("unavailable", { status: 503 });
   if (value.includes("/trade_calculator?") && value.includes("rank_type=dynasty")) return valuesAvailable ? Response.json([{ player_full_name: "Test Player", _position: "WR", sf_value: 9000 }]) : new Response("unavailable", { status: 503 });
   if (value.includes("/trade_calculator?") && value.includes("rank_type=redraft")) return valuesAvailable ? Response.json([{ player_full_name: "Test Player", _position: "WR", sf_value: 5000 }]) : new Response("unavailable", { status: 503 });
   throw new Error(`Unexpected request: ${value}`);
@@ -49,9 +50,12 @@ try {
   if (!records.has("data/stream/injuries.json")) throw new Error("The injury snapshot was not written to R2.");
   if (!records.has("data/stream/injury-history/2026.json")) throw new Error("The yearly injury journal was not written to R2.");
 
+  includeNews = false;
   response = await onRequestPost({ request: new Request("http://localhost/api/stream/injuries", { method: "POST", headers: { cookie } }), env });
   const continued = await response.json();
   if (continued.players?.[0]?.reportState !== "existing" || continued.players?.[0]?.trackedSince !== player.trackedSince || continued.players?.[0]?.trackedRefreshes !== 2) throw new Error("Continuing injury tracking was not preserved across refreshes.");
+  if (continued.players?.[0]?.news?.length !== 1) throw new Error("Recent player news was not retained when it fell out of the latest league-wide response.");
+  includeNews = true;
 
   fantasyProsStatus = "Questionable";
   fantasyProsProbability = 0.7;

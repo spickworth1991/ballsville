@@ -1,0 +1,18 @@
+name = "ballsville"
+compatibility_date = "2025-12-24"
+pages_build_output_dir = "out"
+
+[vars]
+NEXT_PUBLIC_SUPABASE_URL="https://pxwgquaviukhzhvgzvsg.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4d2dxdWF2aXVraHpodmd6dnNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQzNjA3MzUsImV4cCI6MjA3OTkzNjczNX0.2PUVm8QHjUbxwCyrskw0NBDrUvaTiRz_K9gqufIGgGg"
+NEXT_PUBLIC_ADMIN_EMAILS = "spickworth1991@gmail.com"
+
+[[r2_buckets]]
+binding = "ADMIN_BUCKET"
+bucket_name = "admin"
+preview_bucket_name = "admin"
+
+[[d1_databases]]
+binding = "POLLS_DB"
+database_name = "ballsville-polls"
+database_id = "10069c79-302a-4c22-a327-c9782a37af65"

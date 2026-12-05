@@ -126,6 +126,7 @@ const NAV_ITEMS = [
     icon: FiBriefcase,
   },
   { id: "news", name: "News", to: "/news", icon: FiTrendingUp },
+  { id: "polls", name: "Polls", to: "/polls", icon: FiBarChart2, isNew: true },
   { id: "faqs", name: "Faqs", to: "/faq", icon: FiHelpCircle },
   { id: "hall-of-fame", name: "Hall of Fame", to: "/hall-of-fame", icon: FiAward },
 ];

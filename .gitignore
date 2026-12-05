@@ -45,7 +45,6 @@ tmp
 /scripts/
 
 make-icons.mjs
-wrangler.toml
 /unused/
 /public/wagers/*.json
 backup.zip

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import SectionManifestGate from "@/components/manifest/SectionManifestGate";
 import { r2Url } from "@/lib/r2Url";
 import { CURRENT_SEASON } from "@/lib/season";
@@ -9,6 +10,23 @@ import { safeArray, safeStr } from "@/lib/safe";
 const cardBase = "card rounded-2xl border border-subtle bg-card-surface shadow-md transition";
 const cardHover = "hover:-translate-y-0.5 hover:border-accent";
 const URL_RE = /https?:\/\/[^\s<]+/g;
+
+function ActivePollCallout() {
+  const [poll, setPoll] = useState(null);
+  useEffect(() => {
+    let ignore = false;
+    fetch("/api/polls", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (!ignore) setPoll((data?.polls || []).find((item) => item.state === "open") || null); })
+      .catch(() => {});
+    return () => { ignore = true; };
+  }, []);
+  if (!poll) return null;
+  return <Link href="/polls" className="group flex flex-col gap-3 rounded-2xl border border-primary/35 bg-primary/10 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary sm:flex-row sm:items-center">
+    <div className="min-w-0 flex-1"><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">Community poll · Open now</p><h2 className="mt-1 truncate text-lg font-semibold text-foreground">{poll.question}</h2></div>
+    <span className="btn btn-primary shrink-0">Vote now</span>
+  </Link>;
+}
 
 function fmtDate(iso) {
   if (!iso) return "";
@@ -472,6 +490,8 @@ function NewsInner({ version = "0", manifest = null }) {
           <h1 className="text-3xl font-semibold sm:text-4xl">News & Posts</h1>
           <p className="text-sm text-muted">Announcements, updates, and important posts from the admin team.</p>
         </header>
+
+        <ActivePollCallout />
 
         <div className="flex flex-col gap-3 rounded-2xl border border-subtle bg-card-surface px-4 py-3 shadow-sm backdrop-blur">
           <div className="flex flex-wrap items-center justify-center gap-2">

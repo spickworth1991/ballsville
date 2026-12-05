@@ -44,6 +44,11 @@ export default function Footer() {
                   News
                 </a>
               </li>
+              <li>
+                <a href="/privacy" className="hover:text-primary">
+                  Privacy & Cookies
+                </a>
+              </li>
             </ul>
           </div>
 

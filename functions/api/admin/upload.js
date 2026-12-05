@@ -147,6 +147,7 @@ function baseKeyForUpload({
   entryId,
   managerId,
   modeSlug,
+  pollId,
 }) {
   if (section === "homepage-promotion") return "media/sitewide/homepage-promotion";
 
@@ -218,6 +219,11 @@ function baseKeyForUpload({
   if (section === "posts-image") {
     if (!postId) return "";
     return `media/posts/${season}/${postId}`;
+  }
+
+  if (section === "polls-image") {
+    if (!pollId) return "";
+    return `media/polls/${pollId}`;
   }
 
   // ==============
@@ -440,6 +446,7 @@ export async function onRequest(context) {
     const postId = cleanLooseId(form.get("postId"));
     const entryId = cleanLooseId(form.get("entryId"));
     const managerId = cleanLooseId(form.get("managerId"));
+    const pollId = cleanLooseId(form.get("pollId"));
 
     if (!section) return json({ ok: false, error: "Missing section" }, 400);
     if (!season) return json({ ok: false, error: "Missing season" }, 400);
@@ -485,6 +492,12 @@ export async function onRequest(context) {
     if (section === "posts-image" && !postId) {
       return json({ ok: false, error: "Missing postId" }, 400);
     }
+    if (section === "polls-image" && !pollId) {
+      return json({ ok: false, error: "Missing pollId" }, 400);
+    }
+    if (section === "polls-image" && mediaTypeFromFile(file) !== "image") {
+      return json({ ok: false, error: "Poll artwork must be an image." }, 400);
+    }
 
     if ((section === "hall-of-fame-entry" || section === "hall-of-fame-image") && !entryId) {
       return json({ ok: false, error: "Missing entryId" }, 400);
@@ -514,6 +527,7 @@ export async function onRequest(context) {
       postId,
       entryId,
       managerId,
+      pollId,
     });
     if (!baseKey) return json({ ok: false, error: "Invalid section" }, 400);
 

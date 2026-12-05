@@ -280,6 +280,12 @@ export default function InjuryReportClient() {
       const response = await fetch("/api/stream/refresh", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "injuries" }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { setMessage(data.error || "Refresh failed."); return false; }
+      if (!data.queued && data.reason === "recent_snapshot") {
+        await load();
+        const minutes = Math.max(1, Math.ceil(Number(data.retryAfterSeconds || 0) / 60));
+        setMessage(`The saved Injury Report is already current. Another update can be requested in about ${minutes} minute${minutes === 1 ? "" : "s"}.`);
+        return true;
+      }
       setMessage("Injury update queued. Waiting for the new saved snapshot…");
       for (let attempt = 0; attempt < 60; attempt += 1) {
         await sleep(5000);

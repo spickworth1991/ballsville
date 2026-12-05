@@ -119,6 +119,17 @@ export default function AdminHomePage() {
                 Manage the scrolling announcement bar below the navbar. Save ticker copy and links to R2 without editing code.
               </p>
             </Link>
+
+            <Link
+              prefetch={false}
+              href="/admin/polls"
+              className="card bg-card-surface border border-subtle p-5 hover:border-accent hover:-translate-y-0.5 transition"
+            >
+              <h2 className="text-lg font-semibold text-primary">Community Polls</h2>
+              <p className="mt-1 text-sm text-muted">
+                Create scheduled polls, control results, and manage disputed votes.
+              </p>
+            </Link>
           </div>
         </div>
       </section>
