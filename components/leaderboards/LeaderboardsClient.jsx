@@ -98,6 +98,10 @@ export default function LeaderboardsClient() {
   const [r2Base, setR2Base] = useState("/r2");
   const [mounted, setMounted] = useState(false);
   const [historicalYearBlocks, setHistoricalYearBlocks] = useState({});
+  const [playerRecords, setPlayerRecords] = useState(null);
+  const [recordsLoading, setRecordsLoading] = useState(false);
+  const [recordsError, setRecordsError] = useState("");
+  const [leaderboardView, setLeaderboardView] = useState("leaderboards");
 
   useEffect(() => {
     setMounted(true);
@@ -135,6 +139,22 @@ export default function LeaderboardsClient() {
   }, [initialYear]);
 
   const yearStr = current.year;
+
+  useEffect(() => {
+    let ignore = false;
+    if (!mounted || !yearStr) return undefined;
+    setRecordsLoading(true);
+    setRecordsError("");
+    fetch(`${DATA_BASE}/player_records_${yearStr}.json?v=${Date.now()}`, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(response.status === 404 ? `Player records have not been generated for ${yearStr} yet.` : `Player records returned ${response.status}.`);
+        return response.json();
+      })
+      .then((payload) => { if (!ignore) setPlayerRecords(payload); })
+      .catch((error) => { if (!ignore) { setPlayerRecords(null); setRecordsError(error.message); } })
+      .finally(() => { if (!ignore) setRecordsLoading(false); });
+    return () => { ignore = true; };
+  }, [DATA_BASE, mounted, yearStr]);
 
   // Weekly toggle lives in Navbar; Leaderboard reads it.
   const [showWeeks, setShowWeeks] = useState(false);
@@ -274,6 +294,11 @@ export default function LeaderboardsClient() {
               lastUpdated={lastUpdated}
               showWeeks={showWeeks}
               setShowWeeks={setShowWeeks}
+              playerRecords={playerRecords}
+              recordsLoading={recordsLoading}
+              recordsError={recordsError}
+              view={leaderboardView}
+              setView={setLeaderboardView}
             />
           )}
         </main>

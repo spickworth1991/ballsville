@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useLeaderboard } from "../../app/leaderboards/context/LeaderboardContext";
 import  OwnerModal from "./OwnerModal";
 import { buildHighlanderCompetition } from "../../lib/highlanderCompetition";
+import PlayerRecords from "./PlayerRecords";
 
 const WEEKS_WINDOW = 3; // how many weeks to show at once
 
@@ -416,6 +417,11 @@ export default function Leaderboard({
   lastUpdated,
   showWeeks,
   setShowWeeks,
+  playerRecords,
+  recordsLoading,
+  recordsError,
+  view,
+  setView,
 }) {
   const [pendingOpen, setPendingOpen] = useState(null);
   if (!data || !current?.year) return null;
@@ -466,16 +472,30 @@ export default function Leaderboard({
 
   return (
     <div className="space-y-4">
-      <MyBallsville
+      <div className="mx-auto flex w-fit rounded-2xl border border-subtle bg-card-surface p-1 shadow-lg">
+        <button type="button" onClick={() => setView("leaderboards")} className={`rounded-xl px-4 py-2 text-sm font-black transition ${view === "leaderboards" ? "bg-primary text-white shadow" : "text-muted hover:text-foreground"}`}>Leaderboards</button>
+        <button type="button" onClick={() => setView("records")} className={`rounded-xl px-4 py-2 text-sm font-black transition ${view === "records" ? "bg-primary text-white shadow" : "text-muted hover:text-foreground"}`}>Player Records</button>
+      </div>
+      {view === "leaderboards" ? <MyBallsville
         yearBlock={data?.[current.year]}
         year={current.year}
         onOpenTeam={(team) => {
           setPendingOpen({ ownerId: team.ownerId, leagueName: team.leagueName, week: team.latestMatchup?.week || team.latestRoster?.week });
           setCurrent((prev) => ({ ...prev, mode: team.modeKey, filterType: "all", filterValue: null }));
         }}
-      />
+      /> : null}
       {/* Table */}
-      {activeBlock ? (
+      {view === "records" ? (
+        <PlayerRecords
+          document={playerRecords}
+          loading={recordsLoading}
+          error={recordsError}
+          year={current.year}
+          years={years}
+          onYearChange={(year) => setCurrent((prev) => ({ ...prev, year, filterType: "all", filterValue: null }))}
+          lastUpdated={playerRecords?.updatedAt ? new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(playerRecords.updatedAt)) : ""}
+        />
+      ) : activeBlock ? (
         <LeaderboardTable
           controls={(
             <LeaderboardControls

@@ -7,6 +7,7 @@ import pLimit from "p-limit";
 import prompts from "prompts";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { tradeValueFormatForRosterPositions } from "../../lib/stream/trade-data.js";
+import { buildPlayerRecords } from "../../lib/leaderboards/player-records.js";
 
 // NFL season year helper:
 // Jan/Feb still count as previous season; March+ counts as the new season year.
@@ -31,6 +32,7 @@ const PLAYER_FILE = path.join(BACKUP_DIR, "sleeper_players.json");
 
 // Per-year naming
 const perYearLeaderboards = (y) => path.join(BACKUP_DIR, `leaderboards_${y}.json`);
+const perYearPlayerRecords = (y) => path.join(BACKUP_DIR, `player_records_${y}.json`);
 const perYearManifest    = (y) => path.join(BACKUP_DIR, `weekly_manifest_${y}.json`);
 const perYearPart        = (y, i) => path.join(BACKUP_DIR, `weekly_rosters_${y}_part${i}.json`);
 
@@ -1085,7 +1087,7 @@ function listLeaderboardOutputFiles(selectedYears) {
   for (const f of fs.readdirSync(BACKUP_DIR)) {
     if (f === path.basename(PLAYER_FILE)) continue; // sleeper_players.json
     // leaderboards_YYYY.json, weekly_manifest_YYYY.json, weekly_rosters_YYYY_partN.json
-    const m = f.match(/^(leaderboards|weekly_manifest|weekly_rosters)_(\d{4})(?:_part\d+)?\.json$/);
+    const m = f.match(/^(leaderboards|player_records|weekly_manifest|weekly_rosters)_(\d{4})(?:_part\d+)?\.json$/);
     if (!m) continue;
     const y = m[2];
     if (!years.has(String(y))) continue;
@@ -1902,15 +1904,17 @@ async function processLeague(leagueId, division, playersDB, totalLeagues, catego
   // Keep official standings and a split median record in the compact leaderboard
   // payload so season-style cards do not need another Sleeper request.
   const usesMedian = Number(leagueInfo?.settings?.league_average_match || 0) === 1;
+  const isEliminationFormat = category === "highlander" || category === "gauntlet";
   owners.forEach((owner) => {
     const sleeperRoster = rosterByOwner.get(String(owner.ownerId));
-    const wins = Number(sleeperRoster?.settings?.wins || 0);
-    const losses = Number(sleeperRoster?.settings?.losses || 0);
-    const ties = Number(sleeperRoster?.settings?.ties || 0);
-    const completedWeeks = Math.floor((wins + losses + ties) / (usesMedian ? 2 : 1));
+    const sleeperWins = Number(sleeperRoster?.settings?.wins || 0);
+    const sleeperLosses = Number(sleeperRoster?.settings?.losses || 0);
+    const sleeperTies = Number(sleeperRoster?.settings?.ties || 0);
+    const completedWeeks = Math.floor((sleeperWins + sleeperLosses + sleeperTies) / (usesMedian ? 2 : 1));
+    const countedThroughWeek = isEliminationFormat ? Number(lastNonZeroWeekByOwner[owner.ownerId] || 0) : completedWeeks;
     const split = { h2hWins: 0, h2hLosses: 0, h2hTies: 0, medianWins: 0, medianLosses: 0, medianTies: 0 };
 
-    for (let week = 1; week <= completedWeeks; week += 1) {
+    for (let week = 1; week <= countedThroughWeek; week += 1) {
       const rows = matchupsByWeek[week] || [];
       const ownRow = rows.find((row) => String(row.roster_id) === String(owner.rosterId));
       const opponentRow = ownRow?.matchup_id == null ? null : rows.find(
@@ -1936,7 +1940,10 @@ async function processLeague(leagueId, division, playersDB, totalLeagues, catego
       }
     }
 
-    owner.record = { wins, losses, ties, usesMedian, ...split };
+    const wins = isEliminationFormat ? split.h2hWins + split.medianWins : sleeperWins;
+    const losses = isEliminationFormat ? split.h2hLosses + split.medianLosses : sleeperLosses;
+    const ties = isEliminationFormat ? split.h2hTies + split.medianTies : sleeperTies;
+    owner.record = { wins, losses, ties, usesMedian, adjustedForElimination: isEliminationFormat, countedThroughWeek, ...split };
   });
 
   [...owners]
@@ -2171,6 +2178,7 @@ function removeYearFiles(year) {
   if (!fs.existsSync(BACKUP_DIR)) return;
   fs.readdirSync(BACKUP_DIR).forEach(f => {
     if (f === `leaderboards_${year}.json`) fs.unlinkSync(path.join(BACKUP_DIR, f));
+    if (f === `player_records_${year}.json`) fs.unlinkSync(path.join(BACKUP_DIR, f));
     if (f === `weekly_manifest_${year}.json`) fs.unlinkSync(path.join(BACKUP_DIR, f));
     if (new RegExp(`^weekly_rosters_${year}_part\\d+\\.json$`).test(f)) {
       fs.unlinkSync(path.join(BACKUP_DIR, f));
@@ -2506,6 +2514,12 @@ async function main() {
 
     // Per-year leaderboards file: { "2025": { big_game: {...}, ... } }
     writeJSONMin(perYearLeaderboards(year), { [year]: fullYear });
+    const recordsUpdatedAt = Object.values(fullYear)
+      .map((mode) => mode?.updatedAt)
+      .filter(Boolean)
+      .sort((a, b) => Date.parse(b) - Date.parse(a))[0] || new Date().toISOString();
+    writeJSONMin(perYearPlayerRecords(year), buildPlayerRecords({ year, yearBlock: fullYear, updatedAt: recordsUpdatedAt }));
+    console.log(`Wrote player_records_${year}.json`);
     console.log(`💾 Wrote leaderboards_${year}.json`);
 
     // Chunk per-year weekly data into weekly_rosters_${year}_part*.json

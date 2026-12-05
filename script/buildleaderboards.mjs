@@ -110,7 +110,7 @@ async function main() {
 
   // 2) Upload to R2 under data/leaderboards/
   console.log("\n=== Uploading to R2 ===\n");
-  const seasonPattern = new RegExp(`^(leaderboards|weekly_manifest|weekly_rosters)_${CURRENT_SEASON}(?:_part\\d+)?\\.json$`);
+  const seasonPattern = new RegExp(`^(leaderboards|player_records|weekly_manifest|weekly_rosters)_${CURRENT_SEASON}(?:_part\\d+)?\\.json$`);
   const files = listFilesRecursive(autoDir).filter((f) => seasonPattern.test(path.basename(f)));
   files.sort();
 
