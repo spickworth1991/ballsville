@@ -11,6 +11,7 @@ const sections = [
     body: [
       "Most of Ballsville can be browsed without creating an account or providing personal information.",
       "When you vote in a community poll, we store the Sleeper username you enter, the permanent Sleeper user ID returned by Sleeper, display name, avatar reference, selected answer, and voting time. We use this information to validate the account, display poll results, and limit each Sleeper account to one vote per poll.",
+      "To identify unusually high voting activity from one network, Ballsville stores a salted one-way hash derived from the connecting IP address. The raw IP address is not stored in the poll database. Several votes from one network may be flagged for review, and continued activity may be temporarily limited. A flag does not by itself mean that a vote is fraudulent because households, workplaces, schools, and mobile networks may share an IP address.",
     ],
   },
   {
@@ -40,6 +41,7 @@ const sections = [
     title: "Retention and choices",
     body: [
       "Poll votes are retained with the related poll unless authorized site staff remove them. If someone used your Sleeper username without permission, contact us and identify the poll; authorized site staff can find and remove that specific vote so you may vote again.",
+      "Hashed poll-network security events are retained with the related poll for abuse review. They are used only for poll integrity and are not used for advertising or cross-site tracking.",
       "You can delete or block cookies and browser storage through your browser settings. Blocking necessary cookies may prevent login sessions or the one-vote-per-device protection from working correctly.",
     ],
   },
@@ -55,7 +57,7 @@ export default function PrivacyPage() {
           <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
             This page explains what information Ballsville stores, why it is needed, and which outside services may receive technical information when you use the site.
           </p>
-          <p className="mt-3 text-xs text-muted">Last updated December 4, 2026</p>
+          <p className="mt-3 text-xs text-muted">Last updated December 5, 2026</p>
         </header>
 
         {sections.map((section) => (

@@ -23,15 +23,18 @@ function normalizedBody(body) {
 }
 
 async function fullPoll(db, poll) {
-  const [options, voteCount] = await Promise.all([
+  const [options, voteCount, flaggedCount, throttledCount] = await Promise.all([
     db.prepare("SELECT id, label, position FROM poll_options WHERE poll_id = ? ORDER BY position, id").bind(poll.id).all(),
     db.prepare("SELECT COUNT(*) AS count FROM poll_votes WHERE poll_id = ?").bind(poll.id).first(),
+    db.prepare("SELECT COUNT(*) AS count FROM poll_votes WHERE poll_id = ? AND risk_level > 0").bind(poll.id).first(),
+    db.prepare("SELECT COUNT(*) AS count FROM poll_security_events WHERE poll_id = ? AND action = 'throttled'").bind(poll.id).first(),
   ]);
   return {
     id: poll.id, slug: poll.slug, question: poll.question, description: poll.description, imageKey: poll.image_key || "",
     status: poll.status, state: pollState(poll), startsAt: poll.starts_at, endsAt: poll.ends_at,
     allowMultiple: Boolean(poll.allow_multiple), resultsVisibility: poll.results_visibility,
     createdAt: poll.created_at, updatedAt: poll.updated_at, voteCount: Number(voteCount?.count || 0),
+    flaggedVoteCount: Number(flaggedCount?.count || 0), throttledAttemptCount: Number(throttledCount?.count || 0),
     options: options.results || [],
   };
 }

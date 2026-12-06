@@ -14,6 +14,7 @@ function VoteManager({ poll }) {
   const [search, setSearch] = useState("");
   const [votes, setVotes] = useState([]);
   const [removals, setRemovals] = useState([]);
+  const [securityEvents, setSecurityEvents] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
@@ -23,7 +24,7 @@ function VoteManager({ poll }) {
       const response = await fetch(`/api/admin/poll-votes?pollId=${encodeURIComponent(poll.id)}&search=${encodeURIComponent(search)}`, { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to load votes.");
-      setVotes(data.votes || []); setRemovals(data.removals || []);
+      setVotes(data.votes || []); setRemovals(data.removals || []); setSecurityEvents(data.securityEvents || []);
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }, [open, poll.id, search]);
   useEffect(() => { const timer = setTimeout(load, 250); return () => clearTimeout(timer); }, [load]);
@@ -41,7 +42,7 @@ function VoteManager({ poll }) {
   }
 
   return <div className="mt-4 border-t border-subtle pt-4">
-    <button className="text-xs font-semibold text-muted underline hover:text-primary" onClick={() => setOpen((value) => !value)}>{open ? "Hide vote management" : `Vote management (${poll.voteCount})`}</button>
+    <button className="text-xs font-semibold text-muted underline hover:text-primary" onClick={() => setOpen((value) => !value)}>{open ? "Hide vote management" : `Vote management (${poll.voteCount})${poll.flaggedVoteCount || poll.throttledAttemptCount ? ` · ${poll.flaggedVoteCount || 0} flagged · ${poll.throttledAttemptCount || 0} throttled` : ""}`}</button>
     {open ? <div className="mt-4 space-y-4 rounded-2xl border border-subtle bg-black/10 p-4">
       <div><label className="text-xs font-semibold uppercase tracking-wider text-muted">Find a specific vote</label><input className="input mt-2 w-full" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search username, display name, or Sleeper user ID" /></div>
       {error ? <p className="text-sm text-red-300">{error}</p> : null}
@@ -50,6 +51,7 @@ function VoteManager({ poll }) {
         <button className="btn btn-secondary ml-auto text-xs" disabled={busy} onClick={() => removeVote(vote)}>Remove vote</button>
       </div>)}</div> : <p className="text-sm text-muted">No matching votes.</p>}
       {removals.length ? <details className="text-sm"><summary className="cursor-pointer text-muted">Removed-vote history ({removals.length})</summary><div className="mt-2 space-y-2">{removals.map((row) => <div key={row.id} className="rounded-lg border border-subtle p-3"><b>{row.sleeper_username}</b><span className="text-muted"> · {row.reason || "No reason"} · {new Date(row.removed_at).toLocaleString()}</span></div>)}</div></details> : null}
+      {securityEvents.length ? <details className="text-sm"><summary className="cursor-pointer text-amber-200">Suspicious network activity ({securityEvents.length})</summary><p className="mt-2 text-xs text-muted">Network references are shortened salted hashes, not raw IP addresses. A flag does not prove abuse; shared households and workplaces can trigger it.</p><div className="mt-2 space-y-2">{securityEvents.map((row, index) => <div key={`${row.createdAt}-${index}`} className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3"><b>{row.action === "throttled" ? "Throttled attempt" : "Accepted with flag"}</b><span className="text-muted"> · {row.username || "Unknown username"} · network {row.networkRef} · {new Date(row.createdAt).toLocaleString()}</span></div>)}</div></details> : null}
     </div> : null}
   </div>;
 }

@@ -19,10 +19,12 @@ export async function onRequestGet({ request, env }) {
       rows.push({
         id: vote.id, pollId: vote.poll_id, sleeperUserId: vote.sleeper_user_id, username: vote.sleeper_username,
         displayName: vote.sleeper_display_name, avatar: vote.sleeper_avatar, createdAt: vote.created_at, choices: choices.results || [],
+        riskLevel: Number(vote.risk_level || 0), riskFlags: JSON.parse(vote.risk_flags_json || "[]"), networkRef: vote.ip_hash ? String(vote.ip_hash).slice(0, 10) : "",
       });
     }
     const removals = await db.prepare("SELECT * FROM poll_vote_removals WHERE poll_id = ? ORDER BY removed_at DESC LIMIT 50").bind(pollId).all();
-    return pollJson({ votes: rows, removals: removals.results || [] });
+    const security = await db.prepare("SELECT sleeper_username, ip_hash, action, detail, created_at FROM poll_security_events WHERE poll_id = ? AND action IN ('flagged', 'throttled') ORDER BY created_at DESC LIMIT 50").bind(pollId).all();
+    return pollJson({ votes: rows, removals: removals.results || [], securityEvents: (security.results || []).map((event) => ({ username: event.sleeper_username, networkRef: String(event.ip_hash || "").slice(0, 10), action: event.action, detail: event.detail, createdAt: event.created_at })) });
   } catch (error) {
     return pollJson({ error: error?.message || "Unable to load votes." }, 500);
   }

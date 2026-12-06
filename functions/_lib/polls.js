@@ -52,6 +52,14 @@ export async function deviceIdentity(request, env, { create = false } = {}) {
   };
 }
 
+export async function pollNetworkIdentity(request, env) {
+  const ip = cleanText(request.headers.get("CF-Connecting-IP"), 100);
+  if (!ip) return null;
+  const secret = env.POLL_DEVICE_SECRET || env.ADMIN_AUTH_SECRET;
+  if (!secret) throw new Error("POLL_DEVICE_SECRET is not configured.");
+  return sha256(`${secret}:poll-network:${ip}`);
+}
+
 export async function verifyTurnstile(request, env, token) {
   if (!env.TURNSTILE_SECRET_KEY) return { ok: true, skipped: true };
   if (!token) return { ok: false, error: "Please complete the security check." };

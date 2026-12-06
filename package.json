@@ -23,6 +23,7 @@
     "stream:injuries:test": "node script/test-stream-injuries.mjs",
     "stream:refresh:test": "node script/test-stream-refresh.mjs",
     "leaderboards:records:test": "node script/test-player-records.mjs",
+    "polls:network:test": "node script/test-poll-network-safety.mjs",
     "stream:scheduler:test": "node script/test-stream-rebuild.mjs",
     "stream:trades:test": "node script/test-stream-trades.mjs",
     "highlander:competition:test": "node script/test-highlander-competition.mjs",
