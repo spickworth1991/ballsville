@@ -1,5 +1,6 @@
 import { createStreamSession, streamSessionCookie } from "../functions/_lib/streamAuth.js";
 import { onRequestGet, onRequestPost } from "../functions/api/stream/injuries.js";
+import { mergePlayerNews } from "../lib/stream/injury-data.js";
 
 const records = new Map();
 const bucket = {
@@ -18,6 +19,14 @@ const env = {
 const session = await createStreamSession(env, { username: "stream_test", name: "stream_test" });
 const cookie = streamSessionCookie(session, undefined, false).split(";")[0];
 const originalFetch = globalThis.fetch;
+const archivedArticle = { id: "old", title: "Last known update", published: "2020-01-01 12:00:00", savedAt: "2020-01-01T12:00:00.000Z", link: "https://example.com/old" };
+const preservedArchive = mergePlayerNews([], [archivedArticle], new Date("2026-12-06T12:00:00.000Z"), false);
+if (preservedArchive.length !== 1 || preservedArchive[0].id !== "old") throw new Error("The last known player article expired before a replacement arrived.");
+const replacedArchive = mergePlayerNews([{ id: "new", title: "New update", published: "2026-12-06 11:00:00", savedAt: "2026-12-06T11:00:00.000Z", link: "https://example.com/new" }], [archivedArticle], new Date("2026-12-06T12:00:00.000Z"), false);
+if (replacedArchive.some((article) => article.id === "old") || replacedArchive[0]?.id !== "new") throw new Error("Expired player news was not replaced when a newer article arrived.");
+const newerSavedArticle = { ...archivedArticle, id: "saved-latest", published: "2026-01-01 12:00:00", savedAt: "2026-01-01T12:00:00.000Z" };
+const olderIncoming = mergePlayerNews([{ id: "incoming-old", title: "Older feed item", published: "2025-12-01 12:00:00", savedAt: "2026-12-06T11:00:00.000Z", link: "https://example.com/incoming-old" }], [newerSavedArticle], new Date("2026-12-06T12:00:00.000Z"), false);
+if (!olderIncoming.some((article) => article.id === "saved-latest")) throw new Error("An older incoming article incorrectly replaced the player's latest saved news.");
 const calls = [];
 let includePlayer = true;
 let fantasyProsAvailable = true;

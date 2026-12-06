@@ -154,7 +154,7 @@ Save every entry. Variable names are case-sensitive; enter them exactly as shown
 
 The Injury Report calls FantasyPros only inside the protected GitHub update workflow. Scheduled and manual updates save the combined snapshot at `data/stream/injuries.json` in R2. Opening the page, filtering it, or opening a player popup reads the saved R2 snapshot and does not call FantasyPros.
 
-Player news uses one league-wide FantasyPros news request per update. Matching articles are merged into a rolling 14-day archive, deduplicated, and capped at the five newest articles per player. The first successful update after the archive feature is deployed makes one additional injury-category news request as a one-time backfill; later updates return to the normal request count. Manual Injury Report refreshes are suppressed when the saved snapshot is less than 15 minutes old.
+Player news uses one league-wide FantasyPros news request per update. Matching articles are merged into a rolling archive, deduplicated, and capped at the five newest articles per player. Extra history expires after 14 days, but each player's latest saved article remains until FantasyPros returns a newer article for that player. The first successful update after the archive feature is deployed makes one additional injury-category news request as a one-time backfill; later updates return to the normal request count. Manual Injury Report refreshes are suppressed when the saved snapshot is less than 15 minutes old.
 
 > **Session warning:** After the first setup, leave `STREAM_AUTH_SECRET` unchanged. Replacing it and redeploying logs out every Stream Room user immediately. Approved accounts remain stored in R2 and can sign back in with their existing usernames and passwords.
 
