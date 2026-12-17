@@ -22,8 +22,8 @@ import {
 } from "react-icons/fi";
 
 /**
- * Add `isNew: true` or `isUpdate: true` to any item (or child/sub-child)
- * to show a "NEW" or "UPDATE" pill.
+ * Add `isUpdate: true` or a `badge` label to any item (or child/sub-child)
+ * to show a navigation pill.
  */
 
 const NAV_ITEMS = [
@@ -58,14 +58,6 @@ const NAV_ITEMS = [
         id: "highlander",
         name: "Highlander",
         to: "/highlander",
-        isNew: true,
-      },
-      {
-        id: "brass-balls",
-        name: "The Brass Balls",
-        to: "/brass-balls",
-        isNew: true,
-        children: [{ name: "Scoring & Territories", to: "/brass-balls/scoring" }],
       },
       {
         id: "redraft",
@@ -76,7 +68,7 @@ const NAV_ITEMS = [
         id: "dynasty",
         name: "Dynasty",
         to: "/dynasty",
-        children: [{ name: "Wagers", to: "/dynasty/wagers" },{name: "Constitution", to: "/constitution/dynasty", isUpdate: true}],
+        children: [{ name: "Wagers", to: "/dynasty/wagers" },{name: "Constitution", to: "/constitution/dynasty"}],
       },
       {
         id: "gauntlet",
@@ -89,6 +81,13 @@ const NAV_ITEMS = [
           { name: "Gauntlet Scoreboard", to: "/gauntlet/leaderboard" },
         ],
       },
+      {
+        id: "brass-balls",
+        name: "The Brass Balls",
+        to: "/brass-balls",
+        badge: "BY INVITE",
+        children: [{ name: "Scoring & Territories", to: "/brass-balls/scoring" }],
+      },
     ],
   },
 
@@ -98,7 +97,6 @@ const NAV_ITEMS = [
     id: "tools",
     name: "Tools",
     icon: FiBarChart2,
-    isNew: true,
     children: [
       {
         id: "The-Fantasy-Arsenal",
@@ -130,7 +128,7 @@ const NAV_ITEMS = [
     icon: FiBriefcase,
   },
   { id: "news", name: "News", to: "/news", icon: FiTrendingUp },
-  { id: "polls", name: "Polls", to: "/polls", icon: FiBarChart2, isNew: true },
+  { id: "polls", name: "Polls", to: "/polls", icon: FiBarChart2 },
   { id: "faqs", name: "Faqs", to: "/faq", icon: FiHelpCircle },
   { id: "hall-of-fame", name: "Hall of Fame", to: "/hall-of-fame", icon: FiAward },
 ];
@@ -165,13 +163,13 @@ function UpdatePill() {
   );
 }
 
-function NewPill() {
+function CustomPill({ children }) {
   return (
     <span
-      className="ml-2 inline-flex items-center rounded-full border border-subtle bg-white/5 px-2 py-0.5 text-[8px] font-semibold tracking-wide text-accent"
-      aria-label="New"
+      className="ml-2 inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[8px] font-semibold tracking-wide text-amber-300"
+      aria-label={children}
     >
-      NEW
+      {children}
     </span>
   );
 }
@@ -179,7 +177,7 @@ function NewPill() {
 function NavPills({ node }) {
   return (
     <>
-      {node?.isNew && <NewPill />}
+      {node?.badge && <CustomPill>{node.badge}</CustomPill>}
       {node?.isUpdate && <UpdatePill />}
     </>
   );

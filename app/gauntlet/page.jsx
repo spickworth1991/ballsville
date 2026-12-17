@@ -40,9 +40,9 @@ export default function GauntletPage() {
         <aside className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 shadow-md sm:flex sm:items-center sm:justify-between sm:gap-5 sm:p-5" aria-label="2027 rules notice">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.25em] text-amber-300">Coming in 2027</p>
-            <p className="mt-2 text-sm leading-relaxed text-fg"><strong>These are the new Gauntlet rules for the 2027 season.</strong> To see the rules for 2026, visit your current league and refer to its pinned rules.</p>
+            <p className="mt-2 text-sm leading-relaxed text-fg"><strong>These are the new Gauntlet rules for the 2027 season.</strong> To see the current rules, visit the 2026 Gauntlet page.</p>
           </div>
-          <span className="mt-4 inline-flex shrink-0 rounded-full border border-amber-400/40 bg-card-surface px-4 py-2 text-xs font-semibold text-fg sm:mt-0">2026 players: visit your current league</span>
+          <Link prefetch={false} href="/gauntlet/2026" className="mt-4 inline-flex shrink-0 rounded-full border border-amber-400/40 bg-card-surface px-4 py-2 text-xs font-semibold text-fg transition-colors hover:border-amber-300 hover:text-amber-300 sm:mt-0">View the 2026 Gauntlet rules →</Link>
         </aside>
 
         <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-card-surface p-6 shadow-2xl shadow-black/40 md:p-10">
