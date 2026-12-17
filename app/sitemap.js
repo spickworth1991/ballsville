@@ -31,6 +31,8 @@ export default function sitemap() {
     "/redraft",
 
     "/gauntlet",
+    "/gauntlet/2026",
+    "/gauntlet/2027",
     "/gauntlet/intro",
     "/gauntlet/leaderboard",
     "/gauntlet/legions",

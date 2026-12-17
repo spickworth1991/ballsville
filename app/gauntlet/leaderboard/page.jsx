@@ -4,12 +4,12 @@ const SCOREBOARD_URL =
   "https://docs.google.com/spreadsheets/d/1UuAI4mNQtcnnZZiYyybfIGoczFCZRvuhTzXqk-h2RLQ/edit?usp=drivesdk";
 
 const SCOREBOARD_EMBED_URL =
-  "https://docs.google.com/spreadsheets/d/1UuAI4mNQtcnnZZiYyybfIGoczFCZRvuhTzXqk-h2RLQ/htmlembed?widget=true&headers=false";
+  "https://docs.google.com/spreadsheets/d/1UuAI4mNQtcnnZZiYyybfIGoczFCZRvuhTzXqk-h2RLQ/edit?rm=minimal&widget=true&headers=false";
 
 export const metadata = {
   title: "Gauntlet Scoreboard",
   description:
-    "Live tracking, standings, and stacked winnings for the 2026 BALLSVILLE Gauntlet game.",
+    "Live tracking, standings, and stacked winnings for the BALLSVILLE Gauntlet game.",
 };
 
 export default function GauntletScoreboardPage() {
@@ -31,7 +31,7 @@ export default function GauntletScoreboardPage() {
             <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
               <div className="max-w-3xl space-y-4">
                 <p className="text-xs uppercase tracking-[0.35em] text-accent">
-                  THE BALLSVILLE GAME #5 · 2026
+                  THE BALLSVILLE GAME #5
                 </p>
                 <h1 className="text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">
                   Gauntlet <span className="text-primary">Scoreboard</span>
@@ -78,7 +78,7 @@ export default function GauntletScoreboardPage() {
 
             <div className="bg-white">
               <iframe
-                title="2026 BALLSVILLE Gauntlet Scoreboard"
+                title="BALLSVILLE Gauntlet Scoreboard"
                 src={SCOREBOARD_EMBED_URL}
                 className="h-[72vh] min-h-[560px] w-full md:h-[80vh] md:min-h-[680px]"
                 loading="eager"

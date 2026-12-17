@@ -81,9 +81,13 @@ const NAV_ITEMS = [
       {
         id: "gauntlet",
         name: "Gauntlet",
-        to: "/gauntlet",
+        to: "/gauntlet/2027",
         isUpdate: true,
-        children: [{ name: "Gauntlet Scoreboard", to: "/gauntlet/leaderboard" }],
+        children: [
+          { name: "2026 Gauntlet", to: "/gauntlet/2026" },
+          { name: "2027 Gauntlet", to: "/gauntlet/2027", isUpdate: true },
+          { name: "Gauntlet Scoreboard", to: "/gauntlet/leaderboard" },
+        ],
       },
     ],
   },
